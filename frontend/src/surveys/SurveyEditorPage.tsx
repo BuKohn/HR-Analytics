@@ -18,7 +18,7 @@ import {
 } from '../api/surveys'
 import { createId, roleLabels } from '../dashboard/dashboardUtils'
 import { SurveyShell } from './SurveyShell'
-import { upsertSurvey } from './surveyStorage'
+import { persistCompanySurvey } from './surveyStorage'
 import {
   needsOptions,
   questionTypeLabel,
@@ -91,15 +91,7 @@ export default function SurveyEditorPage({ surveyId }: SurveyEditorPageProps) {
         setDescription(result.description ?? '')
         setCategory((result.category as SurveyCategory) || '')
         setIsActive(result.is_active)
-        upsertSurvey(companyId, {
-          id: result.id,
-          title: result.title,
-          description: result.description,
-          category: result.category,
-          is_active: result.is_active,
-          created_at: result.created_at,
-          questionCount: result.questions.length,
-        })
+        persistCompanySurvey(companyId, result)
       })
       .catch((caught) => {
         if (!cancelled) {
@@ -208,15 +200,7 @@ export default function SurveyEditorPage({ surveyId }: SurveyEditorPageProps) {
         questions: payloadQuestions,
       })
 
-      upsertSurvey(companyId, {
-        id: created.id,
-        title: created.title,
-        description: created.description,
-        category: created.category,
-        is_active: created.is_active,
-        created_at: created.created_at,
-        questionCount: created.questions.length,
-      })
+      persistCompanySurvey(companyId, created)
 
       window.location.replace(`/surveys/${created.id}`)
     } catch (caught) {
@@ -256,15 +240,7 @@ export default function SurveyEditorPage({ surveyId }: SurveyEditorPageProps) {
       })
 
       setSurvey(updated)
-      upsertSurvey(companyId, {
-        id: updated.id,
-        title: updated.title,
-        description: updated.description,
-        category: updated.category,
-        is_active: updated.is_active,
-        created_at: updated.created_at,
-        questionCount: updated.questions.length,
-      })
+      persistCompanySurvey(companyId, updated)
     } catch (caught) {
       setError(
         caught instanceof SurveyApiError

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { BookOpen, Building2, ClipboardList } from 'lucide-react'
+import { DashboardHeader } from './DashboardHeader'
+import { DashboardNav } from './DashboardNav'
 import './CompanyDashboard.css'
 import {
   clearAuthToken,
@@ -38,7 +39,6 @@ import {
   type Tab,
 } from './dashboardUtils'
 import { CoursesPanel } from './CoursesPanel'
-import { DashboardHeader } from './DashboardHeader'
 import { StructurePanel } from './StructurePanel'
 import '../surveys/Surveys.css'
 
@@ -72,8 +72,14 @@ const initialAssignments: AssignmentRow[] = [
   },
 ]
 
+function tabFromUrl(): Tab {
+  return new URLSearchParams(window.location.search).get('tab') === 'courses'
+    ? 'courses'
+    : 'structure'
+}
+
 export default function CompanyDashboard() {
-  const [tab, setTab] = useState<Tab>('structure')
+  const [tab, setTab] = useState<Tab>(tabFromUrl)
   const [structureView, setStructureView] = useState<StructureView>('chart')
   const [draftParentId, setDraftParentId] = useState<string | null>(null)
   const [profile] = useState<StoredProfile | null>(getProfile)
@@ -407,28 +413,7 @@ export default function CompanyDashboard() {
           </div>
         </div>
 
-        <nav className="dashboard-nav" aria-label="Разделы панели">
-          <button
-            type="button"
-            className={tab === 'structure' ? 'is-active' : ''}
-            onClick={() => setTab('structure')}
-          >
-            <Building2 size={17} />
-            Структура
-          </button>
-          <button
-            type="button"
-            className={tab === 'courses' ? 'is-active' : ''}
-            onClick={() => setTab('courses')}
-          >
-            <BookOpen size={17} />
-            Обучение
-          </button>
-          <a href="/surveys">
-            <ClipboardList size={17} />
-            Опросники
-          </a>
-        </nav>
+        <DashboardNav active={tab === 'courses' ? 'courses' : 'structure'} />
 
         <section className="dashboard-panel" aria-labelledby="panel-title">
           {tab === 'structure' ? (

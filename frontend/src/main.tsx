@@ -8,13 +8,17 @@ import CompanyDashboard from './dashboard/CompanyDashboard.tsx'
 import ProfilePage from './profile/ProfilePage.tsx'
 import SurveysPage from './surveys/SurveysPage.tsx'
 import SurveyEditorPage from './surveys/SurveyEditorPage.tsx'
+import MySurveysPage from './surveys/MySurveysPage.tsx'
+import TakeSurveyPage from './surveys/TakeSurveyPage.tsx'
 import { hasDashboardAccess, isAuthenticated } from './api/auth.ts'
 
 const path = window.location.pathname.replace(/\/+$/, '') || '/'
 const isAuthorized = isAuthenticated()
 const canOpenDashboard = hasDashboardAccess()
 const surveyMatch = path.match(/^\/surveys\/(?!new$)([^/]+)$/)
+const takeMatch = path.match(/^\/my-surveys\/([^/]+)$/)
 const isSurveysPath = path === '/surveys' || path === '/surveys/new' || Boolean(surveyMatch)
+const isMySurveysPath = path === '/my-surveys' || Boolean(takeMatch)
 
 if ((path === '/dashboard' || isSurveysPath) && !isAuthorized) {
   window.location.replace('/login')
@@ -22,8 +26,10 @@ if ((path === '/dashboard' || isSurveysPath) && !isAuthorized) {
   window.location.replace('/')
 }
 
-if (path === '/profile' && !isAuthorized) {
+if ((path === '/profile' || isMySurveysPath) && !isAuthorized) {
   window.location.replace('/login')
+} else if (isMySurveysPath && canOpenDashboard) {
+  window.location.replace('/surveys')
 }
 
 const page =
@@ -41,6 +47,10 @@ const page =
     isAuthorized && canOpenDashboard ? (
       <SurveyEditorPage surveyId={surveyMatch[1]} />
     ) : null
+  ) : path === '/my-surveys' ? (
+    isAuthorized ? <MySurveysPage /> : null
+  ) : takeMatch ? (
+    isAuthorized ? <TakeSurveyPage surveyId={takeMatch[1]} /> : null
   ) : path === '/profile' ? (
     isAuthorized ? <ProfilePage /> : null
   ) : (

@@ -205,7 +205,7 @@ export default function ProfilePage() {
 
   const roleLabel = roleLabels[profile.role] ?? profile.role
   const userName = profile.fullName || profile.email || 'Пользователь'
-  const backHref = hasDashboardAccess() ? '/dashboard' : '/'
+  const backHref = hasDashboardAccess() ? '/dashboard' : '/my-surveys'
   const departmentsLabel = profile.departmentNames.join(' · ')
 
   const handleLogout = () => {
