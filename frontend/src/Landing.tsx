@@ -101,7 +101,11 @@ function Header({
             <a href="/dashboard" onClick={closeMenu}>
               Панель управления
             </a>
-          ) : session ? null : (
+          ) : session ? (
+            <a href="/my-surveys" onClick={closeMenu}>
+              Мои опросы
+            </a>
+          ) : (
             <a href="/login" onClick={closeMenu}>
               Войти
             </a>

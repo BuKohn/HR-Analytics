@@ -265,6 +265,7 @@
   background: var(--dash-primary);
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .dashboard-btn--ghost {
