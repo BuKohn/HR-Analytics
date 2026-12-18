@@ -1,13 +1,16 @@
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from typing import List
 
 from app.core.database import get_db
 from app.core.security import check_company_ownership, check_owner_or_hr
 from app.schemas.department import DepartmentCreate, DepartmentUpdate, DepartmentResponse
+from app.models.user import User
 from app.services.department import DepartmentService
-from app.models.company import Company
+from app.models.company import Company, Department, Employee
 
 router = APIRouter(prefix="/companies/{company_id}/departments", tags=["Отделы"])
 
