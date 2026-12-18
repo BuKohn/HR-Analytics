@@ -79,19 +79,6 @@ export function collectDescendantIds(departments: DepartmentRow[], id: string) {
   return found
 }
 
-export function toDepartmentRow(
-  dto: DepartmentDto,
-  previous?: DepartmentRow,
-): DepartmentRow {
-  return {
-    id: dto.id,
-    name: dto.name,
-    head: dto.description?.trim() || previous?.head || '—',
-    employees: previous?.employees ?? 0,
-    parentId: dto.parent_id,
-  }
-}
-
 export function deleteOrder(departments: DepartmentRow[], rootId: string) {
   const ids = [...collectDescendantIds(departments, rootId), rootId]
   const remaining = new Set(ids)

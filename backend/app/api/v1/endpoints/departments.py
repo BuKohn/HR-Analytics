@@ -1,9 +1,10 @@
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from typing import List
 
 from app.core.database import get_db
-from app.core.security import check_company_ownership
+from app.core.security import check_company_ownership, check_owner_or_hr
 from app.schemas.department import DepartmentCreate, DepartmentUpdate, DepartmentResponse
 from app.services.department import DepartmentService
 from app.models.company import Company

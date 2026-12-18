@@ -10,19 +10,18 @@ import {
   type StoredProfile,
 } from '../api/auth'
 import {
+  getDepartments,
   createDepartment,
   deleteDepartment,
   DepartmentApiError,
+  mapDepartmentToRow,
   updateDepartment,
 } from '../api/departments'
 import {
   loadAssignments,
   loadCourses,
-  loadDepartments,
-  resolveProfileDepartments,
   saveAssignments,
   saveCourses,
-  saveDepartments,
   type AssignmentRow,
   type CourseRow,
   type DepartmentRow,
@@ -34,7 +33,6 @@ import {
   formatDeadline,
   plural,
   roleLabels,
-  toDepartmentRow,
   type StructureView,
   type Tab,
 } from './dashboardUtils'
@@ -84,9 +82,9 @@ export default function CompanyDashboard() {
   const [draftParentId, setDraftParentId] = useState<string | null>(null)
   const [profile] = useState<StoredProfile | null>(getProfile)
   const companyId = profile?.companyId ?? null
-  const [departments, setDepartments] = useState(() =>
-    loadDepartments(companyId),
-  )
+  const [departments, setDepartments] = useState<DepartmentRow[]>([])
+  const [isLoadingDepartments, setIsLoadingDepartments] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [busyDepartmentId, setBusyDepartmentId] = useState<string | null>(null)
   const [isDepartmentSaving, setIsDepartmentSaving] = useState(false)
   const [courseCatalog, setCourseCatalog] = useState(() =>
@@ -110,27 +108,41 @@ export default function CompanyDashboard() {
   }, [])
 
   useEffect(() => {
-    saveDepartments(companyId, departments)
-    const current = getProfile()
+  if (!companyId) {
+    setLoadError('Компания не найдена')
+    return
+  }
 
-    if (!current) {
-      return
-    }
+  let cancelled = false
+  setIsLoadingDepartments(true)
+  setLoadError('')
 
-    const departmentNames = resolveProfileDepartments({
-      ...current,
-      companyId,
+  getDepartments(companyId)
+    .then((data) => {
+      if (!cancelled) {
+        const rows = data.map(mapDepartmentToRow)
+        setDepartments(rows)
+      }
+    })
+    .catch((error) => {
+      if (!cancelled) {
+        setLoadError(
+          error instanceof DepartmentApiError
+            ? error.message
+            : 'Не удалось загрузить структуру компании',
+        )
+      }
+    })
+    .finally(() => {
+      if (!cancelled) {
+        setIsLoadingDepartments(false)
+      }
     })
 
-    if (
-      departmentNames.length === current.departmentNames.length &&
-      departmentNames.every((name, index) => name === current.departmentNames[index])
-    ) {
-      return
+    return () => {
+      cancelled = true
     }
-
-    persistCurrentProfile({ ...current, departmentNames })
-  }, [companyId, departments])
+  }, [companyId])
 
   useEffect(() => {
     saveCourses(courseCatalog)
@@ -230,7 +242,7 @@ export default function CompanyDashboard() {
         setDepartments((current) =>
           current.map((department) =>
             department.id === editingDepartment.id
-              ? toDepartmentRow(updated, { ...department, head: head || '—' })
+              ? mapDepartmentToRow(updated)
               : department,
           ),
         )
@@ -239,13 +251,7 @@ export default function CompanyDashboard() {
 
         setDepartments((current) => [
           ...current,
-          toDepartmentRow(created, {
-            id: created.id,
-            name: created.name,
-            head: head || '—',
-            employees: 0,
-            parentId,
-          }),
+          mapDepartmentToRow(created),
         ])
       }
 
@@ -396,6 +402,26 @@ export default function CompanyDashboard() {
           <p>Редактируйте оргструктуру и назначайте обучение сотрудникам.</p>
         </div>
 
+        {loadError && (
+        <div className="dashboard-error" role="alert">
+            {loadError}
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="dashboard-btn dashboard-btn--ghost"
+          >
+            Повторить
+          </button>
+        </div>
+      )}
+
+{isLoadingDepartments && (
+  <div className="dashboard-loading">Загрузка структуры...</div>
+)}
+
+{!isLoadingDepartments && !loadError && (
+  <>
+
         <div className="dashboard-stats">
           <div className="dashboard-stat">
             <span>Отделов</span>
@@ -470,6 +496,8 @@ export default function CompanyDashboard() {
             />
           )}
         </section>
+  </>
+)}
       </div>
     </main>
   )
