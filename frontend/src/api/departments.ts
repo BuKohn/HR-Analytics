@@ -69,6 +69,31 @@ function departmentUrl(companyId: string, departmentId: string) {
   return `${API_BASE_URL}/api/v1/companies/${companyId}/departments/${departmentId}`
 }
 
+export async function getDepartments(
+  companyId: string,
+): Promise<DepartmentDto[]> {
+  const response = await fetch(departmentsUrl(companyId), {
+    method: 'GET',
+    headers: authHeaders(),
+  })
+
+  if (!response.ok) {
+    throw new DepartmentApiError(await readError(response))
+  }
+
+  return (await response.json()) as DepartmentDto[]
+}
+
+export function mapDepartmentToRow(dto: DepartmentDto): DepartmentRow {
+  return {
+    id: dto.id,
+    name: dto.name,
+    head: dto.description || '—',
+    employees: 0,
+    parentId: dto.parent_id,
+  }
+}
+
 export async function createDepartment(
   companyId: string,
   payload: DepartmentPayload,

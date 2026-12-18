@@ -11,7 +11,6 @@ import {
   type RegisterResponse,
   type StoredProfile,
 } from '../api/auth'
-import { resolveProfileDepartments } from '../dashboard/dashboardStorage'
 import { AuthLayout } from './AuthLayout'
 import { PasswordField, TextField } from './FormFields'
 
@@ -201,6 +200,8 @@ export default function RegisterPage() {
         registrationType === 'employee'
           ? [getValue(formData, 'department_id')]
           : []
+      const departmentNames =
+        response.user.role === 'owner' ? ['руководство'] : []
       const profile: StoredProfile = {
         userId: response.user.id,
         email: response.user.email,
@@ -213,13 +214,7 @@ export default function RegisterPage() {
         photo: '',
         position: '',
         departmentIds,
-        departmentNames: resolveProfileDepartments({
-          companyId: response.company?.id ?? null,
-          fullName: response.user.full_name,
-          role: response.user.role,
-          departmentNames: [],
-          departmentIds,
-        }),
+        departmentNames,
         city: '',
         telegram: '',
         about: '',
