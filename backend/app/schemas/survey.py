@@ -52,7 +52,15 @@ class SurveyCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
     category: Optional[str] = None
-    questions: List[SurveyQuestionCreate] = Field(..., min_items=1)
+    questions: List[SurveyQuestionCreate] = Field(..., min_length=1)
+    #questions: List[SurveyQuestionCreate] = Field(..., min_items=1)
+
+    @field_validator('title')
+    @classmethod
+    def title_must_not_be_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Название опроса не может быть пустым")
+        return v.strip()
 
     @field_validator('category')
     @classmethod

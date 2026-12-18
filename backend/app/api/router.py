@@ -6,6 +6,7 @@ from app.api.v1.endpoints.employees import router as employees_router
 from app.api.v1.endpoints.profile import router as profile_router
 from app.api.v1.endpoints.survey import router as survey_router
 from app.api.v1.endpoints.survey_fill import router as survey_fill_router
+from app.api.v1.endpoints.survey_analytics import router as survey_analytics_router
 
 api_router = APIRouter()
 

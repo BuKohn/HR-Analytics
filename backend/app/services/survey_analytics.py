@@ -8,7 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.survey import (
     SurveySession, SurveyAssignment, SurveyAnswer,
-    SurveyQuestion, SurveyResult, SessionStatus
+    SurveyQuestion, SurveyResult, SessionStatus, Survey
 )
 
 
@@ -153,7 +153,7 @@ class SurveyAnalyticsService:
         results = (await db.execute(stmt)).scalars().all()
 
         if not results:
-            return {"message": "Результаты не найдены"}
+            raise ValueError("Результаты ещё не рассчитаны")
 
         # Агрегируем по всем сессиям
         total_sessions = len(results)
@@ -210,7 +210,7 @@ class SurveyAnalyticsService:
         results = (await db.execute(results_stmt)).scalars().all()
 
         if not results:
-            return {"message": "Результаты ещё не рассчитаны"}
+            raise ValueError("Результаты ещё не рассчитаны")
 
         # Считаем общую статистику
         total_targets = len(results)
